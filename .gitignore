@@ -1,0 +1,33 @@
+# Compiled executables & Object Files
+*.exe
+*.obj
+*.o
+compiler
+parser
+
+# Temporary compilation files
+input.c
+output.asm
+compiler_report.txt
+
+# Python cache & compiles
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Flex/Bison local install files
+data/
+win_flex_bison/
+win_flex_bison.zip
+flex.exe
+bison.exe
+
+# Editor & System specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

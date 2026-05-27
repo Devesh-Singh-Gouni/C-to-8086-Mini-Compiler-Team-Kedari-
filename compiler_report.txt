@@ -1,0 +1,19 @@
+program → statement
+
+statement → declaration
+          | assignment
+
+declaration → INT ID SEMI
+
+assignment → ID ASSIGN expression SEMI
+
+expression → expression PLUS term
+           | expression MINUS term
+           | term
+
+term → term MUL factor
+     | term DIV factor
+     | factor
+
+factor → ID
+       | NUMBER

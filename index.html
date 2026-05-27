@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS COMPILER // Professional Hackathon Edition</title>
+    <!-- Google Fonts for Futuristic Cyber UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Orbitron:wght@400..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base styles */
+        :root {
+            --font-orbitron: 'Orbitron', sans-serif;
+            --font-space: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        
+        body {
+            font-family: var(--font-space);
+            background-color: #030008;
+            color: #e2e8f0;
+        }
+
+        h1, h2, h3, h4, h5, h6, .futuristic-title {
+            font-family: var(--font-orbitron);
+            letter-spacing: 0.05em;
+        }
+
+        code, pre, .terminal-font {
+            font-family: var(--font-mono);
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(12, 6, 24, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Neon Glowing Utilities */
+        .shadow-neon-purple {
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.2), inset 0 0 10px rgba(167, 139, 250, 0.05);
+        }
+        .shadow-neon-green {
+            box-shadow: 0 0 15px rgba(52, 211, 153, 0.2), inset 0 0 10px rgba(52, 211, 153, 0.05);
+        }
+        .shadow-neon-amber {
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.2), inset 0 0 10px rgba(251, 191, 36, 0.05);
+        }
+
+        /* Glow Typography */
+        .text-neon-purple {
+            color: #c084fc;
+            text-shadow: 0 0 8px rgba(192, 132, 252, 0.6);
+        }
+        .text-neon-emerald {
+            color: #34d399;
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+        }
+        .text-neon-amber {
+            color: #fbbf24;
+            text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+            z-index: 2;
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 5, 20, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(167, 139, 250, 0.15);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(167, 139, 250, 0.4);
+        }
+
+        /* Active editor border glow keyframes */
+        @keyframes neon-pulse {
+            0%, 100% {
+                box-shadow: 0 0 12px rgba(167, 139, 250, 0.15), inset 0 0 8px rgba(167, 139, 250, 0.05);
+                border-color: rgba(167, 139, 250, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 22px rgba(167, 139, 250, 0.4), inset 0 0 12px rgba(167, 139, 250, 0.15);
+                border-color: rgba(167, 139, 250, 0.6);
+            }
+        }
+        .neon-active-pulse {
+            animation: neon-pulse 3.5s infinite ease-in-out;
+        }
+
+        /* Blinking text blocks */
+        @keyframes cursor-blink {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+        .cyber-blink-cursor {
+            animation: cursor-blink 1s infinite steps(2, start);
+        }
+
+        /* Slow Shifting Ambient Glow Background */
+        @keyframes ambient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .ambient-glowing-backdrop {
+            background: radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(109, 40, 217, 0.06) 0%, transparent 40%),
+                        radial-gradient(circle at 50% 50%, rgba(20, 10, 40, 1) 0%, #030008 100%);
+            background-size: 200% 200%;
+            animation: ambient-shift 20s infinite ease-in-out;
+        }
+
+        /* Force Premium Google JetBrains Mono Coding Font explicitly */
+        #codeInput, #codeInput *, .code-font, #astOutput, #irOutput, #asmOutput, #astOutput *, #irOutput *, #asmOutput *, #lineNumbers {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace !important;
+        }
+    </style>
+</head>
+<body class="relative h-screen w-full flex flex-col overflow-hidden text-slate-100 select-none ambient-glowing-backdrop">
+    
+    <!-- Background Particles & Sweep lines Canvas -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Top HUD Navigation -->
+    <header class="h-[54px] w-full border-b border-purple-500/10 flex items-center justify-between px-6 z-30 bg-[#070311]/70 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+        
+        <!-- Logo Branding -->
+        <div class="flex items-center gap-3">
+          <div class="p-1.5 rounded-lg bg-gradient-to-br from-purple-500/20 to-indigo-500/20 border border-purple-500/30">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-indigo-200 tracking-wider">
+              NEXUS COMPILER
+            </h1>
+            <p class="text-[8px] text-purple-400/60 font-mono tracking-widest leading-none mt-0.5">
+              HACKATHON // PROFESSIONAL EDITION
+            </p>
+          </div>
+        </div>
+
+        <!-- Telemetry Indicators -->
+        <div class="hidden md:flex items-center gap-6 font-mono text-[10px] text-purple-400/80">
+          
+          <div class="flex items-center gap-2">
+            <span id="navStatusDot" class="w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(167,139,250,0.8)]"></span>
+            <span id="navStatusText" class="tracking-widest uppercase">SYSTEM READY</span>
+          </div>
+
+          <div class="w-[1px] h-3 bg-purple-500/20"></div>
+
+          <div class="flex items-center gap-1.5">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-500 animate-pulse"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="15" x2="23" y2="15"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="15" x2="4" y2="15"></line></svg>
+            <span>CPU: <strong id="cpuTicker" class="text-purple-300">1.2%</strong></span>
+          </div>
+
+          <div class="w-[1px] h-3 bg-purple-500/20"></div>
+
+          <div class="flex items-center gap-1.5">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-500"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+            <span>RAM: <strong id="ramTicker" class="text-purple-300">14.1MB</strong></span>
+          </div>
+        </div>
+
+        <!-- Action triggers -->
+        <button id="compileBtnNav" class="flex items-center gap-2 px-5 py-1.5 rounded-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white text-xs font-extrabold tracking-widest hover:scale-105 active:scale-95 cursor-pointer transition-all duration-200 shadow-[0_0_15px_rgba(139,92,246,0.5)]">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span id="compileTextNav">RUN COMPILE</span>
+        </button>
+
+      </header>
+
+      <!-- Main Grids Layout -->
+      <main class="flex-1 p-4 pb-20 flex flex-col gap-4 z-10 overflow-hidden relative select-none select-text">
+        
+        <!-- TOP HALF: Code Editor -->
+        <div class="h-[45%] shrink-0 relative">
+          <!-- Compilation Error logs (Overlay if fails) -->
+          <div id="errorOverlay" class="absolute top-12 left-4 right-4 z-20 p-3.5 rounded-lg border border-rose-500/30 bg-rose-950/90 backdrop-blur-md hidden items-start gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.6)] font-mono text-[11px] text-rose-300">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-rose-400 flex-shrink-0 mt-0.5 animate-bounce"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <div>
+              <strong class="block text-rose-200 mb-0.5 tracking-wider uppercase">SYNTAX VIOLATION DETECTED:</strong>
+              <pre id="errorText" class="whitespace-pre-wrap select-text"></pre>
+            </div>
+          </div>
+
+          <!-- Code Editor Panel -->
+          <div class="w-full h-full flex flex-col glass-panel rounded-xl overflow-hidden relative border border-purple-500/20 hover:border-purple-500/40 neon-active-pulse">
+            <!-- Header bar -->
+            <div class="flex items-center justify-between px-4 py-3 bg-purple-950/10 border-b border-purple-500/10 z-10 backdrop-blur-md select-none">
+              <div class="flex items-center gap-2">
+                <div class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-purple-500 shadow-[0_0_8px_rgba(167,139,250,0.8)]"></span>
+                </div>
+                <span class="text-xs font-semibold tracking-widest text-purple-300 futuristic-title">SOURCE EDITOR</span>
+              </div>
+              <div class="flex items-center gap-4 text-[11px] text-purple-400/70 font-mono">
+                <span class="flex items-center gap-1.5"><span class="inline-block w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>C LANGUAGE</span>
+                <span class="px-2 py-0.5 rounded bg-purple-950/40 border border-purple-500/20 text-purple-300">input.c</span>
+              </div>
+            </div>
+
+            <!-- TextArea with line numbers column -->
+            <div class="flex-1 flex overflow-hidden relative font-mono text-[15.5px] leading-relaxed select-text bg-[#0b0616]">
+              <div class="w-12 border-r border-purple-500/10 bg-purple-950/5 select-none text-right text-purple-600/60 p-4 pr-3 overflow-hidden select-none">
+                <div id="lineNumbers" class="transition-transform duration-75 text-right w-full text-[15.5px]">1</div>
+              </div>
+              <textarea id="codeInput" spellcheck="false" class="flex-1 bg-transparent border-none text-slate-200 p-4 pl-3 outline-none resize-none overflow-auto font-mono leading-relaxed text-[15.5px]" style="tab-size: 4; -moz-tab-size: 4;">#include <stdio.h>
+
+int main() {
+    int n;
+    int first;
+    int second;
+    int next;
+    int i;
+
+    printf("Enter the number of terms: ");
+    scanf("%d", &n);
+    first = 0;
+    second = 1;
+    printf("Fibonacci Series:\n");
+
+    for (i = 0; i < n; i++) {
+        printf("%d ", first);
+        next = first + second;
+        first = second;
+        second = next;
+    }
+    return 0;
+}
+</textarea>
+            </div>
+            
+            <!-- Editor Subtle Scanlines Overlay -->
+            <div class="absolute inset-0 pointer-events-none z-10 border border-purple-500/5 scanlines opacity-25"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM HALF: 3 Futuristic Panels -->
+        <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-4 overflow-hidden">
+          
+          <!-- PANEL 1: Collapsible Tree AST -->
+          <div class="flex-1 h-full min-h-0 glass-panel rounded-xl border border-blue-500/15 hover:border-blue-500/30 flex flex-col relative overflow-hidden shadow-neon-purple group">
+            
+            <!-- Scanning laser sweep -->
+            <div class="absolute left-0 right-0 h-[1.5px] bg-blue-500/20 shadow-[0_0_10px_rgba(59,130,246,0.3)] animate-[bounce_6s_infinite_ease-in-out] pointer-events-none z-10"></div>
+            
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-2.5 bg-blue-950/10 border-b border-blue-500/10 z-10 select-none">
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" class="animate-pulse"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V2M5 15.12l-3 .88M2 12h7M19 15.12l3 .88M15 12h7M12 15v7M17 19l-3.12-3M7 19l3.12-3M17 5l-3.12 3M7 5l3.12 3"></path></svg>
+                <span class="text-[11px] font-bold tracking-widest text-blue-300 futuristic-title">AST STRUCTURE</span>
+              </div>
+              <div class="flex items-center gap-1 text-[9px] font-mono text-blue-400 bg-blue-950/40 px-2 py-0.5 rounded border border-blue-500/20">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="animate-spin text-blue-500"><path d="M21 12a9 9 0 0 1-9 9m-9-9a9 9 0 0 1 9-9"></path></svg>
+                SCAN ACTIVE
+              </div>
+            </div>
+
+            <!-- Spin neural network in corner -->
+            <div class="absolute top-12 right-4 pointer-events-none opacity-20 group-hover:opacity-40 transition-opacity duration-500 z-0">
+                <svg width="48" height="48" viewBox="0 0 100 100" class="animate-[spin_16s_linear_infinite]">
+                  <line x1="20" y1="50" x2="50" y2="20" stroke="#3b82f6" stroke-width="1.5" />
+                  <line x1="20" y1="50" x2="50" y2="80" stroke="#3b82f6" stroke-width="1.5" />
+                  <line x1="50" y1="20" x2="80" y2="50" stroke="#3b82f6" stroke-width="1.5" />
+                  <line x1="50" y1="80" x2="80" y2="50" stroke="#3b82f6" stroke-width="1.5" />
+                  <circle cx="20" cy="50" r="5" fill="#3b82f6" />
+                  <circle cx="50" cy="20" r="5" fill="#3b82f6" />
+                  <circle cx="50" cy="80" r="5" fill="#3b82f6" />
+                  <circle cx="80" cy="50" r="5" fill="#3b82f6" />
+                  <circle cx="50" cy="50" r="7" fill="#8b5cf6" />
+                </svg>
+            </div>
+
+            <!-- Content Tree list -->
+            <div id="astOutput" class="flex-1 p-4 overflow-y-auto z-10 scrollbar relative font-mono text-[13.5px] select-text">
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2 py-8 select-none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600 animate-pulse"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V2M12 15v7"></path></svg>
+                <span>NO SIGNALS DETECTED.</span>
+                <span class="opacity-50">COMPILE C CODE TO PARSE AST</span>
+              </div>
+            </div>
+
+            <!-- Mini footer tag -->
+            <div class="px-4 py-1.5 bg-black/40 border-t border-blue-500/5 text-[9px] font-mono text-blue-500/70 flex justify-between z-10 select-none">
+                <span>GRID: 2D-SPACE RECURSION</span>
+                <span>SYS.OK</span>
+            </div>
+            
+            <div class="absolute inset-0 pointer-events-none z-20 border border-blue-500/5 scanlines opacity-10"></div>
+          </div>
+
+          <!-- PANEL 2: Matrix Cyber Green TAC -->
+          <div class="flex-1 h-full min-h-0 glass-panel rounded-xl border border-emerald-500/15 hover:border-emerald-500/30 flex flex-col relative overflow-hidden shadow-neon-green">
+            
+            <!-- Matrix background canvas -->
+            <canvas id="matrixCanvas" class="absolute inset-0 pointer-events-none z-0 opacity-10"></canvas>
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-2.5 bg-emerald-950/10 border-b border-emerald-500/10 z-10 select-none">
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" class="animate-pulse"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                <span class="text-[11px] font-bold tracking-widest text-emerald-300 futuristic-title">THREE ADDRESS CODE</span>
+              </div>
+              
+              <!-- Opt Toggle Badge -->
+              <div class="flex items-center gap-1 font-mono text-[9px]">
+                <span class="text-emerald-500/70 mr-1 select-none">OPT:</span>
+                <span class="px-1.5 py-0.5 rounded border border-emerald-400 text-emerald-200 bg-emerald-950/40 shadow-[0_0_6px_rgba(52,211,153,0.3)] select-none">O3-MAX</span>
+              </div>
+            </div>
+
+            <!-- TAC terminal code output -->
+            <div id="irOutput" class="flex-1 p-4 overflow-y-auto z-10 scrollbar relative font-mono text-[13.5px] text-neon-emerald flex flex-col gap-1 select-text">
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2 py-8 select-none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600 animate-pulse"><polyline points="4 17 10 11 4 5"></polyline></svg>
+                <span>TERMINAL OFFLINE.</span>
+                <span class="opacity-50">COMPILE C CODE TO RETRIEVE IR</span>
+              </div>
+            </div>
+
+            <!-- Mini footer tag -->
+            <div class="px-4 py-1.5 bg-black/40 border-t border-emerald-500/5 text-[9px] font-mono text-emerald-500/70 flex justify-between z-10 select-none">
+                <span>O3 ENGINE ACTIVE</span>
+                <span>FLOW: OPTIMIZED</span>
+            </div>
+            
+            <div class="absolute inset-0 pointer-events-none z-20 border border-emerald-500/5 scanlines opacity-10"></div>
+          </div>
+
+          <!-- PANEL 3: Retro Amber Assembly -->
+          <div class="flex-1 h-full min-h-0 glass-panel rounded-xl border border-amber-500/15 hover:border-amber-500/30 flex flex-col relative overflow-hidden shadow-neon-amber">
+            
+            <!-- Silicon Golden pins visual details -->
+            <div class="absolute top-1/4 left-0 bottom-1/4 w-[3px] flex flex-col justify-between pointer-events-none select-none z-10">
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-r border-t border-r border-amber-400"></div>
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-r border-t border-r border-amber-400"></div>
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-r border-t border-r border-amber-400"></div>
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-r border-t border-r border-amber-400"></div>
+            </div>
+            <div class="absolute top-1/4 right-0 bottom-1/4 w-[3px] flex flex-col justify-between pointer-events-none select-none z-10">
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-l border-t border-l border-amber-400"></div>
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-l border-t border-l border-amber-400"></div>
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-l border-t border-l border-amber-400"></div>
+                <div class="w-[4px] h-[3px] bg-amber-500/60 rounded-l border-t border-l border-amber-400"></div>
+            </div>
+
+            <!-- PCB line graphics on silicon backdrop -->
+            <svg class="absolute top-0 left-0 w-8 h-8 pointer-events-none opacity-20 text-amber-500" viewBox="0 0 32 32">
+                <path d="M 2 2 L 12 2 L 16 6 L 16 16" fill="none" stroke="currentColor" stroke-width="1" />
+                <circle cx="12" cy="2" r="1.5" fill="currentColor" />
+            </svg>
+            <svg class="absolute bottom-0 right-0 w-8 h-8 pointer-events-none opacity-20 text-amber-500" viewBox="0 0 32 32">
+                <path d="M 30 30 L 20 30 L 16 26" fill="none" stroke="currentColor" stroke-width="1" />
+                <circle cx="20" cy="30" r="1.5" fill="currentColor" />
+            </svg>
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-2.5 bg-amber-950/10 border-b border-amber-500/10 z-10 select-none">
+              <div class="flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" class="animate-pulse"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line></svg>
+                <span class="text-[11px] font-bold tracking-widest text-amber-300 futuristic-title">8086 ASSEMBLY</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[9px] font-mono text-amber-400 select-none">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-amber-500"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                PORT_8086: ON
+              </div>
+            </div>
+
+            <!-- Oscilloscope Canvas Monitor -->
+            <div class="bg-amber-950/5 border-b border-amber-500/5 px-3 py-1 select-none z-10 flex items-center justify-between">
+                <span class="text-[8px] font-mono text-amber-600/70">WAVEFORM FREQUENCY MONITOR</span>
+                <div class="w-1/2 overflow-hidden h-9">
+                    <canvas id="signalCanvas" class="w-full h-full"></canvas>
+                </div>
+            </div>
+
+            <!-- Assembly lines list -->
+            <div id="asmOutput" class="flex-1 p-4 overflow-y-auto z-10 scrollbar relative font-mono text-[13.5px] text-neon-amber flex flex-col gap-1 select-text">
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2 py-8 select-none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600 animate-pulse"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect></svg>
+                <span>CORE OFFLINE.</span>
+                <span class="opacity-50">COMPILE C CODE FOR ASM MACHINE STACK</span>
+              </div>
+            </div>
+
+            <!-- Mini footer tag -->
+            <div class="px-4 py-1.5 bg-black/40 border-t border-amber-500/5 text-[9px] font-mono text-amber-500/70 flex justify-between z-10 select-none">
+                <span>ARCH: 16-BIT REAL MODE</span>
+                <span>STACK: 0000h</span>
+            </div>
+            
+            <div class="absolute inset-0 pointer-events-none z-20 border border-amber-500/5 scanlines opacity-10"></div>
+          </div>
+
+        </div>
+
+      </main>
+
+      <!-- Centered Navigation Dock -->
+      <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-purple-950/20 backdrop-blur-xl border border-purple-500/30 px-6 py-2.5 rounded-full flex items-center gap-4 shadow-[0_12px_40px_rgba(0,0,0,0.8)] transition-all duration-300 hover:border-purple-500/50 hover:shadow-[0_12px_50px_rgba(139,92,246,0.35)] select-none">
+        
+        <!-- Presets Loaders -->
+        <div class="flex gap-2.5">
+          <button id="presetFibBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono text-purple-300 hover:text-white hover:bg-purple-500/10 border border-purple-500/10 cursor-pointer transition-colors" title="Load C Fibonacci series">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            <span>FIBONACCI</span>
+          </button>
+          
+          <button id="presetSumBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono text-purple-300 hover:text-white hover:bg-purple-500/10 border border-purple-500/10 cursor-pointer transition-colors" title="Load simple C sum script">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>SIMPLE_SUM</span>
+          </button>
+        </div>
+
+        <div class="w-[1px] h-6 bg-purple-500/20"></div>
+
+        <!-- Utility copy / downloads -->
+        <div class="flex gap-3">
+          <button id="copyAsmBtn" disabled class="p-1.5 rounded-full text-purple-300 hover:text-white hover:bg-purple-500/20 disabled:opacity-20 disabled:pointer-events-none cursor-pointer transition-all duration-200" title="Copy Assembly to Clipboard">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+          
+          <button id="downloadAsmBtn" disabled class="p-1.5 rounded-full text-purple-300 hover:text-white hover:bg-purple-500/20 disabled:opacity-20 disabled:pointer-events-none cursor-pointer transition-all duration-200" title="Download 8086 Assembly File">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </button>
+
+          <button id="clearCodeBtn" class="p-1.5 rounded-full text-purple-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition-all duration-200" title="Clear Editor Canvas">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+        </div>
+        
+      </div>
+
+      <!-- Holographic AI Assistant Robot -->
+      <div class="fixed bottom-6 right-6 z-40 flex flex-col items-end select-none">
+        
+        <!-- Interactive Tip Dialogue Bubble -->
+        <div id="aiSpeechBubble" class="mb-3 max-w-72 bg-purple-950/85 backdrop-blur-md border border-purple-500/40 p-3.5 rounded-2xl rounded-br-none shadow-[0_8px_32px_rgba(139,92,246,0.3)] text-[11px] font-mono text-purple-200 hidden select-text relative">
+          <!-- Speech title header -->
+          <div class="flex items-center justify-between pb-1.5 border-b border-purple-500/10 mb-1.5 text-purple-400 select-none">
+            <span class="flex items-center gap-1 font-bold text-[9px] tracking-wider uppercase">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="animate-pulse"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
+              NEXUS_AI_v1.0
+            </span>
+            <button id="aiSpeechNextBtn" class="hover:text-white hover:scale-105 transition-all p-0.5 cursor-pointer" title="Next Tip">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            </button>
+          </div>
+          <p id="aiSpeechText" class="leading-relaxed">Greetings, operator. Ready to analyze C structures.</p>
+          <div class="absolute right-[1px] bottom-[-6.5px] w-0 h-0 border-l-[8.5px] border-l-transparent border-r-[8.5px] border-r-transparent border-t-[8.5px] border-t-purple-950/85 pointer-events-none"></div>
+        </div>
+
+        <!-- Bouncing Floating Robot head -->
+        <div id="aiRobotHead" class="w-12 h-12 rounded-full glass-panel border border-purple-500/40 flex items-center justify-center cursor-pointer shadow-[0_0_15px_rgba(139,92,246,0.25)] hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] z-40 transition-all duration-300 animate-[bounce_3.5s_infinite_ease-in-out]">
+          
+          <!-- Wave Rings behind head -->
+          <div class="absolute inset-0 w-full h-full rounded-full border border-purple-500/20 animate-ping opacity-60 pointer-events-none"></div>
+          <div class="absolute inset-0 w-full h-full rounded-full border border-purple-400/10 animate-[ping_2s_infinite] opacity-40 pointer-events-none"></div>
+
+          <!-- Robotic Face SVG -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-[0_0_6px_rgba(167,139,250,0.8)]">
+            <path d="M7 10h.01M17 10h.01" stroke-width="3" />
+            <path d="M12 2v2M4 7h16M4 7v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V7H4z" />
+            <path d="M9 15c.5.5 1.5 1 3 1s2.5-.5 3-1" stroke="#34d399" stroke-width="1.5" />
+          </svg>
+
+        </div>
+
+      </div>
+
+    <!-- JS Compiler Core -->
+    <script>
+        // DOM Elements
+        const codeInput = document.getElementById('codeInput');
+        const lineNumbers = document.getElementById('lineNumbers');
+        const compileBtnNav = document.getElementById('compileBtnNav');
+        const compileTextNav = document.getElementById('compileTextNav');
+        const presetFibBtn = document.getElementById('presetFibBtn');
+        const presetSumBtn = document.getElementById('presetSumBtn');
+        const copyAsmBtn = document.getElementById('copyAsmBtn');
+        const downloadAsmBtn = document.getElementById('downloadAsmBtn');
+        const clearCodeBtn = document.getElementById('clearCodeBtn');
+        const errorOverlay = document.getElementById('errorOverlay');
+        const errorText = document.getElementById('errorText');
+        
+        // Output Panels
+        const astOutput = document.getElementById('astOutput');
+        const irOutput = document.getElementById('irOutput');
+        const asmOutput = document.getElementById('asmOutput');
+        
+        // Dashboard
+        const cpuTicker = document.getElementById('cpuTicker');
+        const ramTicker = document.getElementById('ramTicker');
+        const navStatusDot = document.getElementById('navStatusDot');
+        const navStatusText = document.getElementById('navStatusText');
+        
+        // AI Robot
+        const aiSpeechBubble = document.getElementById('aiSpeechBubble');
+        const aiSpeechText = document.getElementById('aiSpeechText');
+        const aiSpeechNextBtn = document.getElementById('aiSpeechNextBtn');
+        const aiRobotHead = document.getElementById('aiRobotHead');
+
+        // State variables
+        let compileState = 'idle'; // 'idle' | 'compiling' | 'success' | 'error'
+        let currentAsmText = '';
+        let cpuTarget = 1.2;
+        let ramTarget = 14.1;
+        
+        // Telemetry loop ticks
+        setInterval(() => {
+            if (compileState === 'compiling') return;
+            const cpuVar = (Math.random() - 0.5) * 0.4;
+            const ramVar = (Math.random() - 0.5) * 0.2;
+            
+            const currentCpu = parseFloat(cpuTicker.innerText);
+            const currentRam = parseFloat(ramTicker.innerText);
+            
+            cpuTicker.innerText = Math.max(0.6, Math.min(4.8, (currentCpu + cpuVar))).toFixed(1) + '%';
+            ramTicker.innerText = Math.max(13.5, Math.min(14.8, (currentRam + ramVar))).toFixed(1) + 'MB';
+        }, 2200);
+
+        // Code Editor Line Numbers Builder
+        const updateLineNumbers = () => {
+            const lines = codeInput.value.split('\n');
+            lineNumbers.innerHTML = Array.from({length: lines.length}, (_, i) => i + 1).join('<br>');
+        };
+        
+        codeInput.addEventListener('input', updateLineNumbers);
+        codeInput.addEventListener('scroll', () => {
+            lineNumbers.style.transform = `translateY(${-codeInput.scrollTop}px)`;
+        });
+        updateLineNumbers();
+
+        // Preset loadings
+        const loadPreset = (presetType) => {
+            if (presetType === 'fibonacci') {
+                codeInput.value = `#include <stdio.h>
+
+int main() {
+    int n;
+    int first;
+    int second;
+    int next;
+    int i;
+
+    printf("Enter the number of terms: ");
+    scanf("%d", &n);
+    first = 0;
+    second = 1;
+    printf("Fibonacci Series:\\n");
+
+    for (i = 0; i < n; i++) {
+        printf("%d ", first);
+        next = first + second;
+        first = second;
+        second = next;
+    }
+    return 0;
+}
+`;
+            } else if (presetType === 'sum') {
+                codeInput.value = `#include <stdio.h>
+
+int main() {
+    int a;
+    int b;
+    int result;
+
+    a = 24;
+    b = 42;
+    result = a + b;
+
+    printf("Result is: ");
+    printf("%d", result);
+    return 0;
+}
+`;
+            }
+            updateLineNumbers();
+            resetDashboardStates();
+        };
+
+        presetFibBtn.addEventListener('click', () => loadPreset('fibonacci'));
+        presetSumBtn.addEventListener('click', () => loadPreset('sum'));
+        
+        clearCodeBtn.addEventListener('click', () => {
+            codeInput.value = '';
+            updateLineNumbers();
+            resetDashboardStates();
+        });
+
+        // Reset all outputs to idle state
+        const resetDashboardStates = () => {
+            compileState = 'idle';
+            currentAsmText = '';
+            copyAsmBtn.disabled = true;
+            downloadAsmBtn.disabled = true;
+            errorOverlay.classList.add('hidden');
+            
+            astOutput.innerHTML = `
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2 py-8 select-none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600 animate-pulse"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V2M12 15v7"></path></svg>
+                <span>NO SIGNALS DETECTED.</span>
+                <span class="opacity-50">COMPILE C CODE TO PARSE AST</span>
+              </div>
+            `;
+            irOutput.innerHTML = `
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2 py-8 select-none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600 animate-pulse"><polyline points="4 17 10 11 4 5"></polyline></svg>
+                <span>TERMINAL OFFLINE.</span>
+                <span class="opacity-50">COMPILE C CODE TO RETRIEVE IR</span>
+              </div>
+            `;
+            asmOutput.innerHTML = `
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 gap-2 py-8 select-none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600 animate-pulse"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect></svg>
+                <span>CORE OFFLINE.</span>
+                <span class="opacity-50">COMPILE C CODE FOR ASM MACHINE STACK</span>
+              </div>
+            `;
+
+            navStatusDot.className = 'w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(167,139,250,0.8)]';
+            navStatusText.innerText = 'SYSTEM READY';
+            triggerRobotDialogue("System ready for syntactic execution!");
+        };
+
+        // Network call handling Compile
+        const runCompilation = async () => {
+            const code = codeInput.value;
+            if (!code.trim() || compileState === 'compiling') return;
+
+            // Telemetry compilation spikes
+            compileState = 'compiling';
+            cpuTicker.innerText = '9.8%';
+            ramTicker.innerText = '18.4MB';
+            
+            navStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)] animate-ping';
+            navStatusText.innerText = 'COMPILING...';
+            
+            compileBtnNav.disabled = true;
+            compileTextNav.innerText = 'EXECUTING...';
+            errorOverlay.classList.add('hidden');
+            triggerRobotDialogue("Routing flex parser token pipelines...");
+
+            try {
+                const response = await fetch('/compile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showErrorState(data.error);
+                } else {
+                    parseCompileOutputs(data.stdout || '');
+                }
+            } catch (err) {
+                showErrorState(`System connection error: ${err.message}`);
+            } finally {
+                compileBtnNav.disabled = false;
+                compileTextNav.innerText = 'RUN COMPILE';
+                
+                // Return telemetry to nominal levels
+                setTimeout(() => {
+                    cpuTicker.innerText = '1.4%';
+                    ramTicker.innerText = '14.2MB';
+                }, 800);
+            }
+        };
+
+        compileBtnNav.addEventListener('click', runCompilation);
+
+        // Bind Ctrl + Enter
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runCompilation();
+            }
+        });
+
+        // Error display
+        const showErrorState = (msg) => {
+            compileState = 'error';
+            errorText.innerText = msg;
+            errorOverlay.classList.remove('hidden');
+            errorOverlay.classList.add('flex');
+            
+            navStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)] animate-pulse';
+            navStatusText.innerText = 'SYNTAX ERROR';
+
+            astOutput.innerHTML = `<span class="text-rose-400 font-bold font-mono">Compilation Error: Check panel alerts</span>`;
+            irOutput.innerHTML = `<span class="text-rose-400/70 font-mono">Diagnostics failed. Semicolon mismatch.</span>`;
+            asmOutput.innerHTML = `<span class="text-rose-400/70 font-mono font-bold">Stack build failed.</span>`;
+            triggerRobotDialogue("Anomalous syntax detected! Verify token parameters.");
+        };
+
+        // Output separator parsing
+        const parseCompileOutputs = (text) => {
+            const astMarker = "--- AST ---";
+            const tacMarker = "--- Three Address Code ---";
+            const asmMarker = "--- 8086 Assembly ---";
+
+            let astLines = [];
+            let tacLines = [];
+            let asmLines = [];
+            let preamble = [];
+            let currentSection = "";
+
+            const lines = text.split('\n');
+            lines.forEach((line) => {
+                const cleanLine = line.trim();
+                if (cleanLine.includes(astMarker)) {
+                    currentSection = "ast";
+                    return;
+                }
+                if (cleanLine.includes(tacMarker)) {
+                    currentSection = "tac";
+                    return;
+                }
+                if (cleanLine.includes(asmMarker)) {
+                    currentSection = "asm";
+                    return;
+                }
+
+                if (currentSection === "ast") astLines.push(line);
+                else if (currentSection === "tac") tacLines.push(line);
+                else if (currentSection === "asm") asmLines.push(line);
+                else preamble.push(line);
+            });
+
+            // Check if compiler failed in main stream
+            const joinedPreamble = preamble.join('\n').trim();
+            if (joinedPreamble && astLines.length === 0 && tacLines.length === 0 && asmLines.length === 0) {
+                showErrorState(joinedPreamble);
+                return;
+            }
+
+            compileState = 'success';
+            navStatusDot.className = 'w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+            navStatusText.innerText = 'SYSTEM OK';
+            triggerRobotDialogue("Compilation complete! 16-bit register stacks built successfully.");
+
+            // 1. Render collapsible AST tree
+            const rawAst = astLines.join('\n');
+            const astTree = parseAST(rawAst);
+            if (astTree) {
+                astOutput.innerHTML = `<div class="-ml-4">${astTree.map(rootNode => renderTreeNode(rootNode)).join('')}</div>`;
+            } else {
+                astOutput.innerHTML = `<span class="text-slate-500 font-mono">No AST signals compiled.</span>`;
+            }
+
+            // 2. Stream TAC line-by-line typewriter
+            const cleanTacLines = tacLines.filter(l => l.trim() !== '');
+            typeTacLines(cleanTacLines);
+
+            // 3. Render 8086 Assembly
+            const rawAsm = asmLines.join('\n');
+            currentAsmText = rawAsm;
+            
+            if (rawAsm.trim()) {
+                copyAsmBtn.disabled = false;
+                downloadAsmBtn.disabled = false;
+                
+                asmOutput.innerHTML = asmLines.map((line, idx) => {
+                    const cleanLine = line.trim();
+                    const isLabel = cleanLine.match(/^[A-Za-z0-9_]+:$/);
+                    const isComment = cleanLine.startsWith(';') || cleanLine.includes(';');
+                    let colorClass = 'text-amber-200';
+                    if (isLabel) colorClass = 'text-amber-300 font-bold';
+                    else if (isComment) colorClass = 'text-amber-700/80 italic';
+
+                    return `
+                      <div class="flex gap-2 leading-relaxed">
+                        <span class="text-amber-800/40 w-5 text-right select-none">${(idx+1).toString().padStart(2, '0')}</span>
+                        <span class="${colorClass}">${escapeHtml(line)}</span>
+                      </div>
+                    `;
+                }).join('') + `
+                  <div class="flex gap-2 pl-7 mt-1">
+                    <span class="text-amber-300 text-xs animate-[pulse_0.8s_infinite] select-none">█</span>
+                  </div>
+                `;
+            } else {
+                asmOutput.innerHTML = `<span class="text-slate-500 font-mono">No asm stack compiled.</span>`;
+            }
+        };
+
+        // Utility: HTML string escape
+        const escapeHtml = (text) => {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        };
+
+        // Tree structure builders
+        const parseAST = (text) => {
+            if (!text || text.includes("No data")) return null;
+            const lines = text.split('\n');
+            const nodes = [];
+
+            lines.forEach((line) => {
+                if (!line.trim()) return;
+                if (line.includes("--- AST ---") || line.includes("Function: main") && line.indexOf("|-") === -1) {
+                    if (line.includes("--- AST ---")) return;
+                }
+                const match = line.match(/^(\s*(?:\|-)?\s*)(.*)$/);
+                if (match) {
+                    const prefix = match[1];
+                    const content = match[2].trim();
+                    const cleanPrefix = prefix.replace(/\|-/g, '  ');
+                    const depth = Math.floor(cleanPrefix.length / 4);
+
+                    nodes.push({
+                        id: 'ast-' + Math.random().toString(36).substr(2, 9),
+                        label: content,
+                        depth: depth,
+                        children: []
+                    });
+                }
+            });
+
+            if (nodes.length === 0) return null;
+
+            const tree = [];
+            const stack = [];
+
+            nodes.forEach((node) => {
+                while (stack.length > 0 && stack[stack.length - 1].depth >= node.depth) {
+                    stack.pop();
+                }
+                if (stack.length === 0) {
+                    tree.push(node);
+                } else {
+                    stack[stack.length - 1].children.push(node);
+                }
+                stack.push(node);
+            });
+            return tree;
+        };
+
+        // Recursive tree DOM builders
+        const renderTreeNode = (node) => {
+            const hasChildren = node.children && node.children.length > 0;
+            const badgeStyle = getNodeBadgeStyle(node.label);
+            const childClass = hasChildren ? 'cursor-pointer hover:bg-purple-950/20' : '';
+
+            return `
+              <div class="pl-4 relative select-none mt-1">
+                ${hasChildren ? `
+                  <div class="absolute left-6 top-7 bottom-3 w-[1px] bg-gradient-to-b from-purple-500/40 to-transparent shadow-[0_0_4px_rgba(167,139,250,0.3)]"></div>
+                ` : ''}
+                <div class="flex items-center gap-1.5 py-0.5">
+                  ${hasChildren ? `
+                    <button onclick="toggleNode('${node.id}', event)" class="p-0.5 rounded hover:bg-purple-950/40 text-purple-400 hover:text-purple-300 transition-colors flex items-center justify-center" id="btn-${node.id}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="transform transition-transform duration-200"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                  ` : `
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-500/40 shadow-[0_0_4px_rgba(167,139,250,0.2)]"></span>
+                    </div>
+                  `}
+                  <div onclick="${hasChildren ? `toggleNode('${node.id}', event)` : ''}" class="flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-mono border rounded transition-all duration-300 ${badgeStyle} ${childClass}">
+                    <span>${escapeHtml(node.label)}</span>
+                    ${hasChildren ? `<span class="text-[10px] opacity-40 px-1 bg-black/30 rounded">${node.children.length}</span>` : ''}
+                  </div>
+                </div>
+                ${hasChildren ? `
+                  <div id="children-${node.id}" class="transition-all duration-200 origin-top overflow-hidden" style="display: block;">
+                    ${node.children.map(child => renderTreeNode(child)).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+        };
+
+        window.toggleNode = (id, event) => {
+            if (event) event.stopPropagation();
+            const childrenDiv = document.getElementById(`children-${id}`);
+            const btn = document.getElementById(`btn-${id}`);
+            if (childrenDiv) {
+                if (childrenDiv.style.display === 'none') {
+                    childrenDiv.style.display = 'block';
+                    if (btn) btn.querySelector('svg').style.transform = 'rotate(0deg)';
+                } else {
+                    childrenDiv.style.display = 'none';
+                    if (btn) btn.querySelector('svg').style.transform = 'rotate(-90deg)';
+                }
+            }
+        };
+
+        const getNodeBadgeStyle = (label) => {
+            if (label.startsWith('Function:')) return 'border-violet-500/30 text-violet-300 bg-violet-950/20 shadow-[0_0_8px_rgba(167,139,250,0.15)]';
+            if (label.startsWith('Block')) return 'border-blue-500/30 text-blue-300 bg-blue-950/20 shadow-[0_0_8px_rgba(59,130,246,0.15)]';
+            if (label.startsWith('Declaration')) return 'border-amber-500/30 text-amber-300 bg-amber-950/20 shadow-[0_0_8px_rgba(245,158,11,0.15)]';
+            if (label.startsWith('Assignment')) return 'border-fuchsia-500/30 text-fuchsia-300 bg-fuchsia-950/20 shadow-[0_0_8px_rgba(217,70,239,0.15)]';
+            if (label.startsWith('Call:')) return 'border-emerald-500/30 text-emerald-300 bg-emerald-950/20 shadow-[0_0_8px_rgba(16,185,129,0.15)]';
+            if (label.startsWith('For Loop') || label.startsWith('If')) return 'border-rose-500/30 text-rose-300 bg-rose-950/20 shadow-[0_0_8px_rgba(244,63,94,0.15)]';
+            if (label.startsWith('ID')) return 'border-cyan-500/20 text-cyan-300 bg-cyan-950/10';
+            if (label.match(/^[0-9]+$/)) return 'border-teal-500/20 text-teal-300 bg-teal-950/10';
+            return 'border-purple-500/20 text-slate-300 bg-purple-950/10';
+        };
+
+        // Typewriter streaming for TAC Terminal
+        const typeTacLines = (lines) => {
+            irOutput.innerHTML = '';
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < lines.length) {
+                    const line = lines[i];
+                    const isLabel = line.trim().endsWith(':');
+                    let colorClass = isLabel ? 'text-amber-300 font-bold' : 'text-emerald-300';
+                    
+                    irOutput.innerHTML += `
+                      <div class="flex gap-2 leading-relaxed">
+                        <span class="text-emerald-700/50 w-5 text-right select-none">${(i+1).toString().padStart(2, '0')}</span>
+                        <span class="${colorClass}">${escapeHtml(line)}</span>
+                      </div>
+                    `;
+                    irOutput.scrollTop = irOutput.scrollHeight;
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    irOutput.innerHTML += `
+                      <div class="flex gap-2 pl-7 mt-1">
+                        <span class="w-1.5 h-3.5 bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)] cyber-blink-cursor"></span>
+                      </div>
+                    `;
+                }
+            }, 60);
+        };
+
+        // Presets copy and download actions
+        copyAsmBtn.addEventListener('click', () => {
+            if (!currentAsmText) return;
+            navigator.clipboard.writeText(currentAsmText);
+            triggerRobotDialogue("Assembly segment copied to system buffer.");
+        });
+
+        downloadAsmBtn.addEventListener('click', () => {
+            if (!currentAsmText) return;
+            const blob = new Blob([currentAsmText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'output.asm';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            triggerRobotDialogue("Assembly file output.asm exported successfully.");
+        });
+
+        // Background particles and grid sweep canvas logic
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgParticles = [];
+        let mouseSparks = [];
+
+        const resizeBg = () => {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        };
+
+        const initBg = () => {
+            bgParticles = [];
+            for (let i = 0; i < 40; i++) {
+                bgParticles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    size: Math.random() * 2 + 0.8,
+                    color: i % 2 === 0 ? 'rgba(167, 139, 250, 0.35)' : 'rgba(52, 211, 153, 0.25)'
+                });
+            }
+        };
+
+        window.addEventListener('resize', () => {
+            resizeBg();
+            initBg();
+        });
+        resizeBg();
+        initBg();
+
+        // Mouse spark particles capture
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                if (mouseSparks.length < 35) {
+                    mouseSparks.push({
+                        x: e.clientX,
+                        y: e.clientY,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: (Math.random() - 0.5) * 2 - 0.5,
+                        size: Math.random() * 2 + 1,
+                        color: Math.random() > 0.5 ? 'rgba(192, 132, 252, 0.8)' : 'rgba(110, 231, 183, 0.8)',
+                        alpha: 1,
+                        decay: Math.random() * 0.03 + 0.015
+                    });
+                }
+            }
+        });
+
+        let gridOffset = 0;
+        const animateBackground = () => {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            // Draw slow grid HUD overlay
+            gridOffset = (gridOffset + 0.15) % 80;
+            bgCtx.strokeStyle = 'rgba(139, 92, 246, 0.025)';
+            bgCtx.lineWidth = 1;
+            
+            for (let x = gridOffset; x < bgCanvas.width; x += 80) {
+                bgCtx.beginPath();
+                bgCtx.moveTo(x, 0);
+                bgCtx.lineTo(x, bgCanvas.height);
+                bgCtx.stroke();
+            }
+            for (let y = gridOffset; y < bgCanvas.height; y += 80) {
+                bgCtx.beginPath();
+                bgCtx.moveTo(0, y);
+                bgCtx.lineTo(bgCanvas.width, y);
+                bgCtx.stroke();
+            }
+
+            // Draw drifting particles
+            bgParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = bgCanvas.width;
+                if (p.x > bgCanvas.width) p.x = 0;
+                if (p.y < 0) p.y = bgCanvas.height;
+                if (p.y > bgCanvas.height) p.y = 0;
+
+                bgCtx.fillStyle = p.color;
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                bgCtx.fill();
+            });
+
+            // Draw mouse sparks
+            mouseSparks.forEach((s, idx) => {
+                s.x += s.vx;
+                s.y += s.vy;
+                s.alpha -= s.decay;
+                if (s.alpha <= 0) {
+                    mouseSparks.splice(idx, 1);
+                    return;
+                }
+                bgCtx.save();
+                bgCtx.globalAlpha = s.alpha;
+                bgCtx.fillStyle = s.color;
+                bgCtx.beginPath();
+                bgCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                bgCtx.fill();
+                bgCtx.restore();
+            });
+
+            requestAnimationFrame(animateBackground);
+        };
+        animateBackground();
+
+        // Three Address Code Matrix Rain
+        const matrixCanvas = document.getElementById('matrixCanvas');
+        const mCtx = matrixCanvas.getContext('2d');
+        let mColumns = 0;
+        let mDrops = [];
+        
+        const resizeMatrix = () => {
+            matrixCanvas.width = matrixCanvas.parentElement.clientWidth;
+            matrixCanvas.height = matrixCanvas.parentElement.clientHeight || 180;
+            mColumns = matrixCanvas.width / 10;
+            mDrops = Array(Math.floor(mColumns)).fill(1);
+        };
+        
+        const drawMatrix = () => {
+            mCtx.fillStyle = 'rgba(3, 0, 8, 0.08)';
+            mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            mCtx.fillStyle = 'rgba(52, 211, 153, 0.06)';
+            mCtx.font = '9px monospace';
+
+            for (let i = 0; i < mDrops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                mCtx.fillText(text, i * 10, mDrops[i] * 10);
+                if (mDrops[i] * 10 > matrixCanvas.height && Math.random() > 0.975) {
+                    mDrops[i] = 0;
+                }
+                mDrops[i]++;
+            }
+        };
+
+        resizeMatrix();
+        setInterval(drawMatrix, 50);
+        window.addEventListener('resize', resizeMatrix);
+
+        // Assembly oscilloscope canvas frequency wave
+        const signalCanvas = document.getElementById('signalCanvas');
+        const sCtx = signalCanvas.getContext('2d');
+        let signalPhase = 0;
+        
+        const resizeSignal = () => {
+            signalCanvas.width = signalCanvas.parentElement.clientWidth;
+            signalCanvas.height = 36;
+        };
+        resizeSignal();
+        window.addEventListener('resize', resizeSignal);
+
+        const drawSignal = () => {
+            sCtx.clearRect(0, 0, signalCanvas.width, signalCanvas.height);
+            sCtx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+            sCtx.lineWidth = 1.5;
+            sCtx.shadowBlur = 8;
+            sCtx.shadowColor = 'rgba(251, 191, 36, 0.8)';
+            sCtx.beginPath();
+            
+            const midY = signalCanvas.height / 2;
+            const isCompiling = compileState === 'compiling';
+            
+            for (let x = 0; x < signalCanvas.width; x++) {
+                const ampMultiplier = isCompiling ? 12 : 3;
+                const freqMultiplier = isCompiling ? 0.08 : 0.02;
+                
+                const amplitude = Math.sin(x * 0.01) * ampMultiplier * Math.sin(x * freqMultiplier + signalPhase);
+                const noise = (Math.random() - 0.5) * (isCompiling ? 1.5 : 0.2);
+                const y = midY + amplitude + noise;
+                
+                if (x === 0) sCtx.moveTo(x, y);
+                else sCtx.lineTo(x, y);
+            }
+            sCtx.stroke();
+            sCtx.shadowBlur = 0;
+            signalPhase += isCompiling ? 0.22 : 0.035;
+            requestAnimationFrame(drawSignal);
+        };
+        drawSignal();
+
+        // AI Assistant Tip dialogues
+        const ROBOT_DIALOGUES = {
+            idle: [
+                "Awaiting C standard codes. Press Ctrl+Enter!",
+                "CPU load nominal. System ready.",
+                "Verify loop declarations. Infinite variables exhaust 16-bit register stacks!",
+                "8086 has only four general data registers (AX, BX, CX, DX). Retro constraints are beautiful!",
+                "Tab indentation aligns standard recursive AST nodes correctly."
+            ],
+            compiling: [
+                "Deploying Bison scanner token arrays...",
+                "Running compiler aggressive O3 optimization loops...",
+                "Mapping C parse structures to visual branch layers..."
+            ]
+        };
+
+        const triggerRobotDialogue = (text) => {
+            aiSpeechBubble.classList.remove('hidden');
+            aiSpeechText.innerText = text;
+        };
+
+        aiRobotHead.addEventListener('click', () => {
+            if (aiSpeechBubble.classList.contains('hidden')) {
+                // Select random tip
+                const list = ROBOT_DIALOGUES.idle;
+                const text = list[Math.floor(Math.random() * list.length)];
+                triggerRobotDialogue(text);
+            } else {
+                aiSpeechBubble.classList.add('hidden');
+            }
+        });
+
+        aiSpeechNextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const list = compileState === 'compiling' ? ROBOT_DIALOGUES.compiling : ROBOT_DIALOGUES.idle;
+            const text = list[Math.floor(Math.random() * list.length)];
+            triggerRobotDialogue(text);
+        });
+
+        // Trigger welcome dialog
+        setTimeout(() => {
+            triggerRobotDialogue("Greetings, operator. C compiler online. Press Ctrl+Enter to compile!");
+        }, 1200);
+
+    </script>
+</body>
+</html>
